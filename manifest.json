@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "LinkedIn 外贸运营助手 (Gemini Neon)",
+  "version": "1.0.0",
+  "description": "Chrome 原生右侧边栏：按你上传的运营文件生成领英每日执行计划与可复制英文草稿，按需读取私信生成外贸回复建议（零修改领英页面、绝不自动发送）。",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "sidePanel",
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*",
+    "https://www.linkedin.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "打开领英外贸运营助手"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  }
+}
