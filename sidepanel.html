@@ -13,12 +13,29 @@
       <span id="stage-badge" class="badge">新号养号期</span>
     </div>
     <div id="docs-status" class="header-sub">尚未上传运营文件（可在「资料与设置」上传）</div>
+    <div id="connect-counter-bar" class="counter-bar">
+      <div class="counter-info">
+        <span>🛡️ 今日加好友红线：</span>
+        <strong id="connect-count-text">0 / 5</strong>
+        <span id="connect-status-hint" class="counter-hint"></span>
+      </div>
+      <div class="counter-controls">
+        <button id="btn-connect-dec" class="counter-btn" type="button" title="减 1">-</button>
+        <button id="btn-connect-inc" class="counter-btn plus" type="button" title="手动记录已发 1 条好友邀请">+1</button>
+      </div>
+    </div>
   </header>
 
+  <div id="onboarding-banner" class="onboarding-banner" hidden>
+    <span>👋 首次使用请先填写 Gemini API Key</span>
+    <button id="btn-go-settings" class="btn small primary" type="button">去设置</button>
+  </div>
+
   <nav class="tabs" role="tablist">
-    <button class="tab-btn active" data-tab="daily">今日运营</button>
-    <button class="tab-btn" data-tab="reply">私信助手</button>
-    <button class="tab-btn" data-tab="settings">资料与设置</button>
+    <button class="tab-btn active" data-tab="daily" type="button">今日运营</button>
+    <button class="tab-btn" data-tab="prospect" type="button">客户背调</button>
+    <button class="tab-btn" data-tab="reply" type="button">私信助手</button>
+    <button class="tab-btn" data-tab="settings" type="button">资料与设置</button>
   </nav>
 
   <div id="toast" class="toast" hidden></div>
@@ -30,7 +47,10 @@
         <div id="today-label" class="muted"></div>
         <div id="progress-label" class="progress-text">今日尚未生成计划</div>
       </div>
-      <button id="btn-generate-daily" class="btn primary">生成今日计划</button>
+      <div class="inline-actions">
+        <button id="btn-abort-daily" class="btn small danger" type="button" hidden>停止</button>
+        <button id="btn-generate-daily" class="btn primary" type="button">生成今日计划</button>
+      </div>
     </div>
 
     <div class="field-row">
@@ -41,14 +61,57 @@
     <div id="daily-tasks" class="task-list"></div>
   </main>
 
-  <!-- Tab 2: DM Reply Copilot -->
+  <!-- Tab 2: Prospect Research & Personalized Icebreaker -->
+  <main id="tab-prospect" class="tab-panel">
+    <div class="compact-grid">
+      <div class="field compact">
+        <label for="prospect-language">破冰文案语言</label>
+        <select id="prospect-language"></select>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <input id="prospect-extra-note" type="text" placeholder="开发切入重点（可选，如：主打 304 卷板、强调 CE/SGS 认证）">
+    </div>
+
+    <div class="action-row action-split">
+      <button id="btn-read-prospect" class="btn primary full" type="button">🔍 读取当前领英主页并背调破冰</button>
+      <button id="btn-abort-prospect" class="btn danger" type="button" hidden>停止</button>
+    </div>
+
+    <div class="hint compact-hint">
+      支持领英个人主页（<code>/in/...</code>）与公司主页（<code>/company/...</code>），仅点击时只读提取，不修改页面。
+    </div>
+
+    <details class="fallback-box">
+      <summary>读不到主页？点此手动粘贴客户资料（兜底）</summary>
+      <div class="fallback-inner">
+        <input id="manual-prospect-name" type="text" placeholder="对方姓名或公司名（可选）">
+        <textarea id="manual-prospect-info" rows="5" placeholder="粘贴对方的头衔、About、工作经历、公司简介或近期动态..."></textarea>
+        <button id="btn-manual-prospect" class="btn secondary full" type="button">按粘贴资料生成背调与破冰</button>
+      </div>
+    </details>
+
+    <div id="prospect-peer-bar" class="peer-bar" hidden></div>
+    <div id="prospect-output"></div>
+  </main>
+
+  <!-- Tab 3: DM Reply Copilot -->
   <main id="tab-reply" class="tab-panel">
+    <div class="compact-grid">
+      <div class="field compact">
+        <label for="reply-language">回复语言策略</label>
+        <select id="reply-language"></select>
+      </div>
+    </div>
+
     <div class="field-row">
       <input id="reply-extra-note" type="text" placeholder="本次回复要点（可选，如：引导加 WhatsApp / 最低价 FOB $820）">
     </div>
 
-    <div class="action-row">
-      <button id="btn-read-reply" class="btn primary full">📖 读取领英当前对话并生成建议</button>
+    <div class="action-row action-split">
+      <button id="btn-read-reply" class="btn primary full" type="button">📖 读取领英当前对话并生成建议</button>
+      <button id="btn-abort-reply" class="btn danger" type="button" hidden>停止</button>
     </div>
 
     <details class="fallback-box">
@@ -56,7 +119,7 @@
       <div class="fallback-inner">
         <input id="manual-peer" type="text" placeholder="对方姓名/职位（可选）">
         <textarea id="manual-chat" rows="5" placeholder="将领英私信内容粘贴到这里..."></textarea>
-        <button id="btn-manual-reply" class="btn secondary full">按粘贴内容生成建议</button>
+        <button id="btn-manual-reply" class="btn secondary full" type="button">按粘贴内容生成建议</button>
       </div>
     </details>
 
@@ -64,13 +127,13 @@
     <div id="reply-output"></div>
   </main>
 
-  <!-- Tab 3: Uploaded Docs & Settings -->
+  <!-- Tab 4: Uploaded Docs & Settings -->
   <main id="tab-settings" class="tab-panel">
     <section class="card">
       <h2>📂 我的领英运营文件</h2>
       <p class="hint">
-        上传你的运营手册、产品表或开发信 SOP 后，插件会<strong>优先严格按文件内容</strong>生成每日任务、英文帖和私信回复。<br>
-        支持：<code>.txt</code> / <code>.md</code> / <code>.csv</code> / <code>.json</code>（本地秒读）与 <code>.pdf</code>（首次上传用 Gemini 提取纯文本后本地保存；Word 文件请另存为 txt/pdf 或在下方直接粘贴）。
+        上传运营手册、产品表或话术 SOP 后，插件会<strong>优先按已启用的文件</strong>生成建议。可随时<strong>勾选启用/停用、指定适用场景或在线预览编辑</strong>。<br>
+        支持：<code>.txt</code> / <code>.md</code> / <code>.csv</code> / <code>.json</code>（本地秒读）与 <code>.pdf</code>（首次上传用 Gemini 提取纯文本后存本地）。
       </p>
 
       <label class="upload-btn">
@@ -82,13 +145,33 @@
         <summary>或直接粘贴一段运营规范 / 产品资料保存</summary>
         <div class="fallback-inner">
           <input id="paste-doc-name" type="text" placeholder="资料名称（如：304不锈钢报价底线）">
+          <select id="paste-doc-scope">
+            <option value="all">适用场景：全部场景</option>
+            <option value="daily">适用场景：仅今日运营</option>
+            <option value="prospect">适用场景：仅客户背调</option>
+            <option value="reply">适用场景：仅私信回复</option>
+          </select>
           <textarea id="paste-doc-content" rows="4" placeholder="粘贴你的运营规则、产品卖点或话术模板..."></textarea>
-          <button id="btn-save-pasted-doc" class="btn secondary">保存为运营资料</button>
+          <button id="btn-save-pasted-doc" class="btn secondary" type="button">保存为运营资料</button>
         </div>
       </details>
 
       <div id="docs-total" class="muted"></div>
       <div id="docs-list" class="docs-list"></div>
+
+      <!-- Inline document preview & editor -->
+      <div id="doc-editor-panel" class="doc-editor-panel" hidden>
+        <div class="doc-editor-head">
+          <strong>📝 预览 / 编辑文档</strong>
+          <span id="doc-editor-chars" class="muted"></span>
+        </div>
+        <input id="doc-editor-name" type="text" placeholder="文档名称">
+        <textarea id="doc-editor-content" rows="10" placeholder="文档正文内容..."></textarea>
+        <div class="btn-group">
+          <button id="btn-doc-editor-cancel" class="btn small secondary" type="button">取消</button>
+          <button id="btn-doc-editor-save" class="btn small primary" type="button">保存修改</button>
+        </div>
+      </div>
     </section>
 
     <section class="card">
@@ -96,7 +179,10 @@
 
       <div class="field">
         <label for="api-key">Google Gemini API Key（支持 AQ. / AIza 开头）</label>
-        <input id="api-key" type="password" autocomplete="off" placeholder="粘贴你的 Gemini API Key...">
+        <div class="input-with-btn">
+          <input id="api-key" type="password" autocomplete="off" placeholder="粘贴你的 Gemini API Key...">
+          <button id="btn-toggle-key" class="btn small secondary" type="button" title="显示或隐藏密钥">显示</button>
+        </div>
         <small class="hint">仅保存在本机浏览器中，直连 Google 官方接口。可在 <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a> 获取。</small>
       </div>
 
@@ -132,15 +218,18 @@
         <textarea id="business-profile" rows="4" placeholder="例如：主营 304/316 不锈钢卷板，目标客户欧美/中东钢材贸易商与终端工厂采购，MOQ 5吨，30% T/T，目标引流到 WhatsApp/邮箱报价。"></textarea>
       </div>
 
+      <div id="settings-dirty-hint" class="dirty-hint" hidden>● 有未保存的修改（点击「测试连接并保存」或「保存设置」生效）</div>
+
       <div class="btn-group">
-        <button id="btn-test-api" class="btn secondary">测试连接</button>
-        <button id="btn-save-settings" class="btn primary">保存设置</button>
+        <button id="btn-test-api" class="btn secondary" type="button">测试连接并保存</button>
+        <button id="btn-save-settings" class="btn primary" type="button">保存设置</button>
       </div>
     </section>
   </main>
 
   <script src="lib/gemini.js"></script>
   <script src="lib/prompts.js"></script>
+  <script src="lib/linkedin_dom.js"></script>
   <script src="sidepanel.js"></script>
 </body>
 </html>
